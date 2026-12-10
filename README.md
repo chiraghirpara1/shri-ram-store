@@ -22,8 +22,7 @@ Optional: add 6 sample products with `npm run seed`.
 ```bash
 npm run dev
 ```
-- Website: http://localhost:5173
-- Admin:   http://localhost:5173/admin/login
+- Website:   (https://shri-ram-store.onrender.com/)
 
 ## 4. Run (production, single server)
 ```bash
