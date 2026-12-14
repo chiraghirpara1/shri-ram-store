@@ -269,3 +269,7 @@ label.check input, label.radio input { width: auto; margin: 0; }
   .cart-row { flex-wrap: wrap; }
   .line-total { margin-left: auto; }
 }
+.reviews { margin-top: 36px; display: flex; flex-direction: column; gap: 12px; }
+.reviews .section-head { margin-bottom: 0; }
+.stars { color: var(--gold-2); letter-spacing: 2px; }
+.review p { margin: 6px 0; }

@@ -15,6 +15,13 @@ const orderLimiter = rateLimit({
 });
 
 const STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'];
+const NEXT = {
+  pending: ['confirmed', 'cancelled'],
+  confirmed: ['shipped', 'cancelled'],
+  shipped: ['delivered'],
+  delivered: [],
+  cancelled: [],
+};
 
 // Public: place an order (prices are always taken from the database)
 router.post('/', orderLimiter, async (req, res, next) => {
@@ -156,9 +163,10 @@ router.patch('/:id/status', requireAdmin, async (req, res, next) => {
     if (!STATUSES.includes(status)) return res.status(400).json({ message: 'Invalid status' });
     const order = await Order.findById(req.params.id);
     if (!order) return res.status(404).json({ message: 'Order not found' });
-    if (order.status === 'cancelled' && status !== 'cancelled') {
-      return res.status(400).json({ message: 'Cancelled orders cannot be reopened' });
-    }
+    if (status === order.status) return res.json(order);
+if (!NEXT[order.status].includes(status)) {
+  return res.status(400).json({ message: `Order ${order.status} se ${status} nahi ho sakta` });
+}
     if (status === 'cancelled' && order.status !== 'cancelled') {
       for (const it of order.items) {
         await Product.updateOne({ _id: it.product }, { $inc: { stock: it.qty } });

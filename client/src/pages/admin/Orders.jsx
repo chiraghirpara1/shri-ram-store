@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, inr, waLink } from '../../api.js';
-import { ORDER_STATUSES, SHOP } from '../../config.js';
+import { ORDER_STATUSES, NEXT_STATUS, SHOP } from '../../config.js';
 
 export default function AdminOrders() {
   const [orders, setOrders] = useState([]);
@@ -86,9 +86,14 @@ export default function AdminOrders() {
                     <p><b>Payment:</b> {o.paymentMethod}</p>
                     {o.note && <p><b>Note:</b> {o.note}</p>}
                     <div className="row gap wrap">
-                      <select value={o.status} onChange={(e) => changeStatus(o, e.target.value)}>
-                        {ORDER_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-                      </select>
+                      {NEXT_STATUS[o.status].length === 0 ? (
+  <span className={`pill ${o.status}`}>Final: {o.status}</span>
+) : (
+  <select value={o.status} onChange={(e) => changeStatus(o, e.target.value)}>
+    <option value={o.status}>{o.status} (current)</option>
+    {NEXT_STATUS[o.status].map((s) => <option key={s} value={s}>{s}</option>)}
+  </select>
+)}
                       <a className="btn btn-wa btn-sm" target="_blank" rel="noreferrer"
                         href={waLink(phone, `Hi ${o.customer.name}, this is ${SHOP.name}. Regarding your order ${o.orderNumber} (${inr(o.total)}).`)}>
                         💬 WhatsApp customer

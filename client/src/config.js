@@ -25,3 +25,10 @@ export const PAYMENT_LABELS = {
   UPI: 'UPI (shop will share details on WhatsApp)',
   PICKUP: 'Pick up from shop',
 };
+export const NEXT_STATUS = {
+  pending: ['confirmed', 'cancelled'],
+  confirmed: ['shipped', 'cancelled'],
+  shipped: ['delivered'],
+  delivered: [],
+  cancelled: [],
+};

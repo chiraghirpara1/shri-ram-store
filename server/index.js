@@ -7,6 +7,7 @@ import mongoose from 'mongoose';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
+import reviewRoutes from './routes/reviews.js';
 
 import authRoutes from './routes/auth.js';
 import productRoutes from './routes/products.js';
@@ -33,6 +34,7 @@ app.use('/api/products', productRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/images', imageRouter);
+app.use('/api/reviews', reviewRoutes);
 app.use('/api', (req, res) => res.status(404).json({ message: 'Not found' }));
 
 // Serve the built React app in production
