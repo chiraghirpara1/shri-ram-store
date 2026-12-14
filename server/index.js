@@ -11,7 +11,7 @@ import { fileURLToPath } from 'url';
 import authRoutes from './routes/auth.js';
 import productRoutes from './routes/products.js';
 import orderRoutes from './routes/orders.js';
-import uploadRoutes from './routes/upload.js';
+import { uploadRouter as uploadRoutes, imageRouter } from './routes/upload.js';
 import Admin from './models/Admin.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -32,6 +32,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/upload', uploadRoutes);
+app.use('/api/images', imageRouter);
 app.use('/api', (req, res) => res.status(404).json({ message: 'Not found' }));
 
 // Serve the built React app in production

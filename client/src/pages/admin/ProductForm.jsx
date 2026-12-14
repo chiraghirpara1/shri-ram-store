@@ -27,12 +27,32 @@ export default function ProductForm() {
 
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
+  // Shrink big phone photos before upload (max 1200px, JPEG) so pages load fast
+  const shrink = async (file) => {
+    try {
+      const bmp = await createImageBitmap(file);
+      const scale = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bmp.width * scale);
+      canvas.height = Math.round(bmp.height * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.85));
+      return blob && blob.size < file.size ? new File([blob], 'photo.jpg', { type: 'image/jpeg' }) : file;
+    } catch {
+      return file;
+    }
+  };
+
   const onFiles = async (e) => {
     const files = [...e.target.files];
     e.target.value = '';
     if (!files.length) return;
+    setUploading(true);
     const fd = new FormData();
-    files.forEach((file) => fd.append('images', file));
+    for (const file of files) fd.append('images', await shrink(file));
     setUploading(true);
     setError('');
     try {

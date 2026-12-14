@@ -29,7 +29,7 @@ npm run dev
 npm run build
 npm start        # serves API + website on http://localhost:5000
 ```
-Deploy on any Node host (Render, Railway, VPS). Note: product photos are saved in `server/uploads`, so use a host with a persistent disk, or paste image links instead.
+Deploy on any Node host (Render, Railway, VPS). Product photos are stored in MongoDB, so they survive restarts and redeploys.
 
 ## 5. Shop details
 Edit `client/src/config.js`: shop name, WhatsApp number, address, categories.
