@@ -1,15 +1,39 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext.jsx';
+import { useUser } from '../context/UserContext.jsx';
 import { img, inr, discount } from '../api.js';
 import { categoryLabel } from '../config.js';
 
 export default function ProductCard({ p }) {
   const { add } = useCart();
+  const { user, isWished, toggleWish } = useUser();
+  const navigate = useNavigate();
+  const location = useLocation();
   const off = discount(p);
   const out = p.stock <= 0;
+  const wished = isWished(p._id);
+
+  const wish = async () => {
+    if (!user) {
+      navigate(`/account?next=${encodeURIComponent(location.pathname + location.search)}`);
+      return;
+    }
+    try {
+      await toggleWish(p._id);
+    } catch (e) {
+      alert(e.message);
+    }
+  };
 
   return (
     <div className="card product-card">
+      <button
+        className={`wish ${wished ? 'on' : ''}`}
+        onClick={wish}
+        aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}
+      >
+        {wished ? '♥' : '♡'}
+      </button>
       <Link to={`/product/${p.slug}`} className="pc-img">
         <img src={img(p.images?.[0])} alt={p.name} loading="lazy" />
         {off > 0 && !out && <span className="tag tag-off">{off}% OFF</span>}

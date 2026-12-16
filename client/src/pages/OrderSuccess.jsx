@@ -29,6 +29,7 @@ export default function OrderSuccess() {
         <a className="btn btn-wa" href={waLink(SHOP.whatsapp, msg)} target="_blank" rel="noreferrer">
           💬 Send order on WhatsApp
         </a>
+        <Link to="/account/orders" className="btn">📦 My Orders</Link>
         <Link to="/shop" className="btn btn-ghost">Continue shopping</Link>
       </div>
     </div>

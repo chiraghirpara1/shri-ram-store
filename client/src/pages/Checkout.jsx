@@ -1,22 +1,40 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext.jsx';
+import { useUser } from '../context/UserContext.jsx';
 import { api, inr } from '../api.js';
 import { PAYMENT_LABELS } from '../config.js';
 
 export default function Checkout() {
   const { items, total, clear } = useCart();
+  const { user, ready } = useUser();
   const navigate = useNavigate();
   const [form, setForm] = useState({ name: '', phone: '', address: '', city: '', pincode: '', note: '' });
   const [payment, setPayment] = useState('COD');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
+  useEffect(() => {
+    if (user) setForm((f) => ({ ...f, name: f.name || user.name, phone: f.phone || user.phone }));
+  }, [user?.id]); // eslint-disable-line
+
   if (items.length === 0) {
     return (
       <div className="empty">
         <h2>Your cart is empty</h2>
         <Link to="/shop" className="btn">Continue shopping</Link>
+      </div>
+    );
+  }
+
+  if (!ready) return <p className="muted center">Loading…</p>;
+
+  if (!user) {
+    return (
+      <div className="empty">
+        <h2>Please login to place your order</h2>
+        <p className="muted">Login to track your order status and write a review after delivery.</p>
+        <Link to="/account?next=/checkout" className="btn">Login / Register</Link>
       </div>
     );
   }
@@ -28,18 +46,22 @@ export default function Checkout() {
     setError('');
     setBusy(true);
     try {
-      const res = await api.post('/orders', {
-        customer: {
-          name: form.name,
-          phone: form.phone,
-          address: form.address,
-          city: form.city,
-          pincode: form.pincode,
+      const res = await api.post(
+        '/orders',
+        {
+          customer: {
+            name: form.name,
+            phone: form.phone,
+            address: form.address,
+            city: form.city,
+            pincode: form.pincode,
+          },
+          items: items.map((i) => ({ productId: i.id, qty: i.qty })),
+          paymentMethod: payment,
+          note: form.note,
         },
-        items: items.map((i) => ({ productId: i.id, qty: i.qty })),
-        paymentMethod: payment,
-        note: form.note,
-      });
+        'user'
+      );
       clear();
       navigate(`/order/${res.orderNumber}`);
     } catch (ex) {

@@ -21,7 +21,7 @@ router.post('/login', loginLimiter, async (req, res, next) => {
     if (!admin || !(await admin.matchPassword(password))) {
       return res.status(401).json({ message: 'Invalid email or password' });
     }
-    const token = jwt.sign({ id: admin._id, email: admin.email }, process.env.JWT_SECRET, {
+    const token = jwt.sign({ id: admin._id, email: admin.email, role: 'admin' }, process.env.JWT_SECRET, {
       expiresIn: '7d',
     });
     res.json({ token, email: admin.email });

@@ -1,10 +1,17 @@
 const BASE = import.meta.env.VITE_API_URL || '';
 
 export const getToken = () => localStorage.getItem('admin_token');
+export const getUserToken = () => localStorage.getItem('user_token');
 
+// auth: false = public, true = admin token, 'user' = customer token
 async function request(path, { method = 'GET', body, auth = false, form = false } = {}) {
   const headers = {};
-  if (auth) headers.Authorization = `Bearer ${getToken()}`;
+  if (auth === 'user') {
+    const t = getUserToken();
+    if (t) headers.Authorization = `Bearer ${t}`;
+  } else if (auth) {
+    headers.Authorization = `Bearer ${getToken()}`;
+  }
   if (body && !form) headers['Content-Type'] = 'application/json';
 
   let res;
@@ -21,8 +28,13 @@ async function request(path, { method = 'GET', body, auth = false, form = false 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 401 && auth) {
-      localStorage.removeItem('admin_token');
-      window.dispatchEvent(new Event('admin-logout'));
+      if (auth === 'user') {
+        localStorage.removeItem('user_token');
+        window.dispatchEvent(new Event('user-logout'));
+      } else {
+        localStorage.removeItem('admin_token');
+        window.dispatchEvent(new Event('admin-logout'));
+      }
     }
     throw new Error(data.message || 'Something went wrong');
   }

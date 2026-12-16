@@ -2,7 +2,7 @@ import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import Order from '../models/Order.js';
 import Product from '../models/Product.js';
-import { requireAdmin } from '../middleware/auth.js';
+import { requireAdmin, requireUser } from '../middleware/auth.js';
 
 const router = Router();
 
@@ -15,6 +15,8 @@ const orderLimiter = rateLimit({
 });
 
 const STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'];
+
+// status can only move forward
 const NEXT = {
   pending: ['confirmed', 'cancelled'],
   confirmed: ['shipped', 'cancelled'],
@@ -24,7 +26,7 @@ const NEXT = {
 };
 
 // Public: place an order (prices are always taken from the database)
-router.post('/', orderLimiter, async (req, res, next) => {
+router.post('/', orderLimiter, requireUser, async (req, res, next) => {
   try {
     const { customer = {}, items, paymentMethod = 'COD', note = '' } = req.body;
 
@@ -85,6 +87,7 @@ router.post('/', orderLimiter, async (req, res, next) => {
           city: customer.city?.trim() || '',
           pincode: customer.pincode?.trim() || '',
         },
+        user: req.user.id,
         items: lines,
         total,
         paymentMethod: ['COD', 'UPI', 'PICKUP'].includes(paymentMethod) ? paymentMethod : 'COD',
@@ -164,9 +167,9 @@ router.patch('/:id/status', requireAdmin, async (req, res, next) => {
     const order = await Order.findById(req.params.id);
     if (!order) return res.status(404).json({ message: 'Order not found' });
     if (status === order.status) return res.json(order);
-if (!NEXT[order.status].includes(status)) {
-  return res.status(400).json({ message: `Order ${order.status} se ${status} nahi ho sakta` });
-}
+    if (!NEXT[order.status].includes(status)) {
+      return res.status(400).json({ message: `Order cannot be changed from ${order.status} to ${status}` });
+    }
     if (status === 'cancelled' && order.status !== 'cancelled') {
       for (const it of order.items) {
         await Product.updateOne({ _id: it.product }, { $inc: { stock: it.qty } });

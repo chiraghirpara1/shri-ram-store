@@ -3,12 +3,15 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, img, inr, discount, waLink } from '../api.js';
 import { SHOP, categoryLabel } from '../config.js';
 import { useCart } from '../context/CartContext.jsx';
+import { useUser } from '../context/UserContext.jsx';
 import ProductCard from '../components/ProductCard.jsx';
+import Reviews from '../components/Reviews.jsx';
 
 export default function ProductDetail() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const { add } = useCart();
+  const { user, isWished, toggleWish } = useUser();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [active, setActive] = useState(0);
@@ -30,6 +33,15 @@ export default function ProductDetail() {
   const off = discount(p);
   const out = p.stock <= 0;
   const images = p.images?.length ? p.images : [''];
+  const wished = isWished(p._id);
+  const wish = async () => {
+    if (!user) return navigate(`/account?next=${encodeURIComponent('/product/' + slug)}`);
+    try {
+      await toggleWish(p._id);
+    } catch (e) {
+      alert(e.message);
+    }
+  };
 
   const addToCart = () => {
     add(p, qty);
@@ -98,11 +110,18 @@ export default function ProductDetail() {
             </div>
           )}
 
-          <a className="btn btn-wa" href={waLink(SHOP.whatsapp, message)} target="_blank" rel="noreferrer">
-            💬 Order on WhatsApp
-          </a>
+          <div className="row gap wrap">
+            <button className="btn btn-ghost" onClick={wish}>
+              {wished ? '♥ In wishlist' : '♡ Add to wishlist'}
+            </button>
+            <a className="btn btn-wa" href={waLink(SHOP.whatsapp, message)} target="_blank" rel="noreferrer">
+              💬 Order on WhatsApp
+            </a>
+          </div>
         </div>
       </div>
+
+      <Reviews productId={p._id} />
 
       {related.length > 0 && (
         <section>

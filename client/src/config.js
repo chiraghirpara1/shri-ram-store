@@ -1,6 +1,6 @@
 // ====== EDIT THESE DETAILS FOR THE SHOP ======
 export const SHOP = {
-  name: 'Shri Ram Mobile & Xerox',
+  name: 'Shri Ram Mobile Watches',
   tagline: 'Watches • Mobile Accessories • Electronics',
   // WhatsApp number in international format WITHOUT + or spaces (91 = India)
   whatsapp: '917573800240',
@@ -25,6 +25,8 @@ export const PAYMENT_LABELS = {
   UPI: 'UPI (shop will share details on WhatsApp)',
   PICKUP: 'Pick up from shop',
 };
+
+// Admin: an order can only move forward (no going back)
 export const NEXT_STATUS = {
   pending: ['confirmed', 'cancelled'],
   confirmed: ['shipped', 'cancelled'],

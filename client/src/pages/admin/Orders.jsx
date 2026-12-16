@@ -87,13 +87,13 @@ export default function AdminOrders() {
                     {o.note && <p><b>Note:</b> {o.note}</p>}
                     <div className="row gap wrap">
                       {NEXT_STATUS[o.status].length === 0 ? (
-  <span className={`pill ${o.status}`}>Final: {o.status}</span>
-) : (
-  <select value={o.status} onChange={(e) => changeStatus(o, e.target.value)}>
-    <option value={o.status}>{o.status} (current)</option>
-    {NEXT_STATUS[o.status].map((s) => <option key={s} value={s}>{s}</option>)}
-  </select>
-)}
+                        <span className={`pill ${o.status}`}>Final: {o.status}</span>
+                      ) : (
+                        <select value={o.status} onChange={(e) => changeStatus(o, e.target.value)}>
+                          <option value={o.status}>{o.status} (current)</option>
+                          {NEXT_STATUS[o.status].map((s) => <option key={s} value={s}>{s}</option>)}
+                        </select>
+                      )}
                       <a className="btn btn-wa btn-sm" target="_blank" rel="noreferrer"
                         href={waLink(phone, `Hi ${o.customer.name}, this is ${SHOP.name}. Regarding your order ${o.orderNumber} (${inr(o.total)}).`)}>
                         💬 WhatsApp customer

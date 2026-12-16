@@ -10,6 +10,9 @@ import ProductDetail from './pages/ProductDetail.jsx';
 import Cart from './pages/Cart.jsx';
 import Checkout from './pages/Checkout.jsx';
 import OrderSuccess from './pages/OrderSuccess.jsx';
+import AccountLogin from './pages/AccountLogin.jsx';
+import MyOrders from './pages/MyOrders.jsx';
+import Wishlist from './pages/Wishlist.jsx';
 import Login from './pages/admin/Login.jsx';
 import Dashboard from './pages/admin/Dashboard.jsx';
 import AdminProducts from './pages/admin/Products.jsx';
@@ -66,6 +69,9 @@ export default function App() {
           <Route path="/cart" element={<Cart />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/order/:number" element={<OrderSuccess />} />
+          <Route path="/account" element={<AccountLogin />} />
+          <Route path="/account/orders" element={<MyOrders />} />
+          <Route path="/wishlist" element={<Wishlist />} />
           <Route path="*" element={<div className="empty"><h2>Page not found</h2></div>} />
         </Route>
 

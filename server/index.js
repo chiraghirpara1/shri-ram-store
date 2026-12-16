@@ -7,12 +7,13 @@ import mongoose from 'mongoose';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
-import reviewRoutes from './routes/reviews.js';
 
 import authRoutes from './routes/auth.js';
 import productRoutes from './routes/products.js';
 import orderRoutes from './routes/orders.js';
 import { uploadRouter as uploadRoutes, imageRouter } from './routes/upload.js';
+import accountRoutes from './routes/account.js';
+import reviewRoutes from './routes/reviews.js';
 import Admin from './models/Admin.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -34,6 +35,7 @@ app.use('/api/products', productRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/images', imageRouter);
+app.use('/api/account', accountRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api', (req, res) => res.status(404).json({ message: 'Not found' }));
 
